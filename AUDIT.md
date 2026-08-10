@@ -79,3 +79,16 @@ A comprehensive multi-agent code, architecture, security, and contract complianc
 | **Audit Phase 4** | API Platform, Apps & Import Path Corrections | ✅ Completed (`apps/api/`, `apps/admin/`, `apps/dashboard/`) |
 | **Audit Phase 5** | Containerization, Docker Security & Deployment Realignment | ✅ Completed (`Dockerfile`, `.dockerignore`, `deploy.sh`, `pyproject.toml`) |
 | **Audit Phase 6** | Infrastructure Packages & Full Platform Validation | ✅ Completed (`mlops/`, `monitoring/`, `deployment/`) |
+
+---
+
+## Detailed Remediation Git Commit History
+
+| Commit | Scope | Description |
+| :--- | :--- | :--- |
+| `88df63b` | `docs & feat` | Master technical audit `AUDIT.md` and production fixes for governance, Docker, API, fairness, and MLOps. |
+| `d67ab90` | `fix(api)` | Inject `check_rate_limit` dependency across predict and restricted API routers. |
+| `0ed77cc` | `refactor(ml)` | Replace random noise auto-fitting with deterministic baseline dataset across Churn, Fraud, and Credit models. |
+| `709be6f` | `refactor(stats, nlp)` | Dynamic data extraction, hypothesis testing integration, and dynamic text feature explainability. |
+| `9505cd7` | `feat(dashboard)` | Integrate `AuditLogger` into restricted review UI for decision logging across Resume, Financial, Fraud, and Credit Risk modules. |
+| `1c36db7` | `chore(config)` | Add explicit version bounds for core dependencies in `pyproject.toml`. |
