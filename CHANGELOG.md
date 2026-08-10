@@ -7,7 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.13.0] - 2026-08-10
+## [0.14.0] - 2026-08-10
+
+### Added
+- Streamlit Enterprise User Dashboard Application (`apps/dashboard/main.py`) featuring 5 business analytics views:
+  - Executive Analytics & KPIs (`apps/dashboard/components/analytics_view.py`): Top KPI metrics, Plotly revenue trends, regional breakdown pie chart, category bar chart, executive report generator, and CSV exports
+  - RAG Knowledge Assistant (`apps/dashboard/components/rag_view.py`): Conversational chat interface (`st.chat_message`) with inline citation references (`[1]`, `[2]`), source document list, confidence meter, document uploader (`.txt`, `.md`, `.pdf`), and prompt injection warnings
+  - Intelligent Document Search (`apps/dashboard/components/search_view.py`): Semantic document search with Top K slider, category filters, and ranked passage cards with relevance progress bars
+  - Restricted Modules Review UI (`apps/dashboard/components/restricted_view.py`): Human-in-the-loop review console for high-risk modules (Resume Screening with Fairness Audit results, Financial Analytics, Fraud Detection, Credit Risk) with human decision logging
+  - ML & Predictive Insights (`apps/dashboard/components/ml_view.py`): Customer Churn prediction visualizer with SHAP feature importance and Product Recommendation visualizer with SVD matrix weights
+- Unit & component test suite for User Dashboard (305 total platform tests passing)
+
+
 
 ### Added
 - Streamlit Admin & Operations Web Application (`apps/admin/main.py`) featuring 5 interactive operations tabs:
