@@ -7,7 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.10.0] - 2026-08-10
+## [0.11.0] - 2026-08-10
+
+### Added
+- Fairness audit package (`fairness/metrics.py`, `fairness/bias_detector.py`, `fairness/audit_harness.py`) supporting Disparate Impact ratio (80% rule), Demographic Parity Difference, Equalized Odds, and Average Odds metrics
+- `ProxyBiasDetector` for scanning text and features for gender, age, and location proxies
+- `FairnessAuditHarness` for group pass rate evaluation and structured Markdown audit report generation
+- `ResumeScreeningModule` (Restricted maturity) providing NLP skill extraction, score parity, embedded bias audit, and recruiter recommendation framing (strictly NO action/decision output keys)
+- `FinancialAnalyticsModule` (Restricted maturity) providing cash flow volatility calculation, corporate liquidity ratio, debt-to-equity risk scoring, revenue anomaly detection, and CFO recommendation framing (strictly NO action/decision output keys)
+- Chronological out-of-sample time-series evaluation for Financial Analytics without lookahead bias
+- Unit & contract compliance test suite for restricted modules (259 total platform tests passing)
+
+
 
 ### Added
 - RAG Platform module with shared retrieval engine powering three use-case frontends (ADR-003: one retrieval engine, three front-ends)
