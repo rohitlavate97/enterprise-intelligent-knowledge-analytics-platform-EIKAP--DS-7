@@ -7,11 +7,11 @@ from pydantic import BaseModel
 
 from shared.logging import get_logger
 from module_registry.registry import module_registry
-from apps.api.dependencies import get_module_registry
+from apps.api.dependencies import get_module_registry, check_rate_limit
 
 logger = get_logger(__name__)
 
-router = APIRouter(prefix="/api/v1/predict", tags=["Predictions & Inference"])
+router = APIRouter(prefix="/api/v1/predict", tags=["Predictions & Inference"], dependencies=[Depends(check_rate_limit)])
 
 
 class PredictionResponse(BaseModel):

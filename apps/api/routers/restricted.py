@@ -8,11 +8,11 @@ from pydantic import BaseModel, Field
 
 from shared.logging import get_logger
 from module_registry.registry import module_registry
-from apps.api.dependencies import get_module_registry
+from apps.api.dependencies import get_module_registry, check_rate_limit
 
 logger = get_logger(__name__)
 
-router = APIRouter(prefix="/api/v1/restricted", tags=["Restricted Use-Case Modules"])
+router = APIRouter(prefix="/api/v1/restricted", tags=["Restricted Use-Case Modules"], dependencies=[Depends(check_rate_limit)])
 
 
 class RestrictedPredictionResponse(BaseModel):
