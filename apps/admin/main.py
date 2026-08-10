@@ -12,9 +12,9 @@ except ImportError:
     import logging
     logger = logging.getLogger(__name__)
 
-# Mock dependencies to handle missing modules gracefully
+# Real dependencies with fallback mocks if needed
 try:
-    from shared.contracts.universal_module_contract import UniversalModuleContract
+    from module_registry.contract import UniversalModuleContract
 except ImportError:
     class UniversalModuleContract:
         """Mock Universal Module Contract."""
@@ -23,7 +23,7 @@ except ImportError:
             return {"status": "success", "pass_rate": 0.95, "details": "Mock compliance check passed successfully."}
 
 try:
-    from shared.audit.audit_logger import AuditLogger
+    from apps.admin.audit import AuditLogger
 except ImportError:
     class AuditLogger:
         """Mock Audit Logger."""

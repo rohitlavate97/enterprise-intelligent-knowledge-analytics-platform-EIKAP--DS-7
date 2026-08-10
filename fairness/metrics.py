@@ -11,6 +11,8 @@ def disparate_impact_ratio(unprivileged_pass_rate: float, privileged_pass_rate: 
         The disparate impact ratio.
     """
     if privileged_pass_rate == 0:
+        if unprivileged_pass_rate == 0:
+            return 1.0
         return 0.0
     return unprivileged_pass_rate / privileged_pass_rate
 

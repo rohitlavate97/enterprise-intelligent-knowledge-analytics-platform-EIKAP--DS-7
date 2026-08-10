@@ -37,6 +37,7 @@ class ComputerVisionModule(EIKAPModule):
         )
         self.preprocessor = ImagePreprocessor()
         self.feature_extractor = VisionFeatureExtractor(use_pretrained=False) 
+        self.inspector_threshold = 0.3
 
     @property
     def metadata(self) -> ModuleMetadata:
@@ -67,12 +68,14 @@ class ComputerVisionModule(EIKAPModule):
             scores.append(result.get("defect_score", 0.0))
             
         avg_score = sum(scores) / len(scores) if scores else 0.3
+        old_threshold = self.inspector_threshold
         new_threshold = avg_score * 1.2 # Set threshold slightly above average normal score
+        self.inspector_threshold = new_threshold
         
         return {
             "status": "success",
             "message": "Fine-tuned defect inspection threshold.",
-            "old_threshold": 0.5,
+            "old_threshold": old_threshold,
             "new_threshold": new_threshold,
             "samples_processed": len(data)
         }
@@ -96,7 +99,8 @@ class ComputerVisionModule(EIKAPModule):
         
         results = {}
         if validated_input.task == "defect":
-            inspector = ProductDefectInspector(threshold=validated_input.threshold)
+            eff_threshold = validated_input.threshold if validated_input.threshold != 0.3 else self.inspector_threshold
+            inspector = ProductDefectInspector(threshold=eff_threshold)
             results = inspector.inspect_image(img)
         elif validated_input.task == "ocr":
             ocr_parser = DocumentOCRParser()

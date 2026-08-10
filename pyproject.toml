@@ -1,12 +1,13 @@
 [project]
 name = "eikap"
-version = "0.1.0"
+version = "1.0.0"
 description = "Enterprise Intelligent Knowledge & Analytics Platform"
 requires-python = ">=3.11,<3.13"
 authors = [
     {name = "AI Engineer", email = "ai.engineer@example.com"}
 ]
 dependencies = [
+    "streamlit",
     "numpy",
     "pandas",
     "scipy",

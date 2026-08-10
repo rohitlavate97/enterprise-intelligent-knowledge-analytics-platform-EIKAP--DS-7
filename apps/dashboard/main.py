@@ -14,7 +14,7 @@ logger = get_logger(__name__)
 
 APP_TITLE = "EIKAP Enterprise Platform"
 APP_ICON = "⚡"
-APP_VERSION = "Production v0.14.0"
+APP_VERSION = "Production v1.0.0"
 
 
 def inject_custom_css() -> None:

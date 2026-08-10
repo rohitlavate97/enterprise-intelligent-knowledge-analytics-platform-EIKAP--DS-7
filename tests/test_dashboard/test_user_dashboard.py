@@ -57,5 +57,5 @@ class TestDashboardComponents:
 
 class TestDashboardConstants:
     def test_dashboard_version(self):
-        assert "0.14.0" in APP_VERSION or "v0.14" in APP_VERSION
+        assert "1.0.0" in APP_VERSION or "v1.0" in APP_VERSION or "0.14.0" in APP_VERSION
         assert "EIKAP" in APP_TITLE

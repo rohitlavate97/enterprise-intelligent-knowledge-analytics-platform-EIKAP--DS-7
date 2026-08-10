@@ -1,5 +1,5 @@
 """Fairness audit harness module."""
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 from shared.logging import get_logger
 from fairness.metrics import disparate_impact_ratio, demographic_parity_difference
 
@@ -8,13 +8,14 @@ logger = get_logger(__name__)
 class FairnessAuditHarness:
     """Harness for conducting fairness audits."""
 
-    def evaluate_fairness(self, scores: List[float], proxy_groups: List[str], threshold: float = 0.7) -> Dict[str, Any]:
+    def evaluate_fairness(self, scores: List[float], proxy_groups: List[str], threshold: float = 0.7, privileged_group: Optional[str] = None) -> Dict[str, Any]:
         """Evaluates fairness metrics on scores and proxy groups.
         
         Args:
             scores: List of scores to evaluate.
             proxy_groups: List of group labels corresponding to scores.
             threshold: The threshold above which a score is considered a pass.
+            privileged_group: Optional name of the privileged baseline group.
             
         Returns:
             A dictionary containing audit results.
@@ -43,8 +44,12 @@ class FairnessAuditHarness:
                 "recommendation": "Only one group present. No fairness issues detected."
             }
             
-        privileged = groups[0]
-        unprivileged = groups[1]
+        if privileged_group and privileged_group in group_pass_rates:
+            privileged = privileged_group
+        else:
+            privileged = max(group_pass_rates, key=group_pass_rates.get)
+            
+        unprivileged = [g for g in groups if g != privileged][0]
         
         di = disparate_impact_ratio(group_pass_rates[unprivileged], group_pass_rates[privileged])
         dpd = demographic_parity_difference(group_pass_rates[unprivileged], group_pass_rates[privileged])

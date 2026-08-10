@@ -11,9 +11,11 @@ from shared.logging import get_logger
 from shared.exceptions import PromptInjectionError
 from module_registry.registry import module_registry
 
+from apps.api.dependencies import check_rate_limit
+
 logger = get_logger(__name__)
 
-router = APIRouter(prefix="/api/v1/rag", tags=["RAG & Conversational Streaming"])
+router = APIRouter(prefix="/api/v1/rag", tags=["RAG & Conversational Streaming"], dependencies=[Depends(check_rate_limit)])
 
 
 class RAGQuery(BaseModel):
@@ -43,12 +45,15 @@ async def event_generator(query: str, task: str, top_k: int, request: Request) -
         return
 
     try:
-        # Predict using RAGModule
-        output = rag_module.predict({
-            "task": task,
-            "query": query,
-            "top_k": top_k
-        })
+        # Predict using RAGModule safely offloaded to worker thread
+        output = await asyncio.to_thread(
+            rag_module.predict,
+            {
+                "task": task,
+                "query": query,
+                "top_k": top_k
+            }
+        )
         
         answer_text = output.answer if hasattr(output, "answer") else str(output)
         citations_data = [c.model_dump() for c in output.citations] if hasattr(output, "citations") else []
