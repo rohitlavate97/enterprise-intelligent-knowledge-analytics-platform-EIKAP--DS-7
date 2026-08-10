@@ -7,7 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.9.0] - 2026-08-07
+## [0.10.0] - 2026-08-10
+
+### Added
+- RAG Platform module with shared retrieval engine powering three use-case frontends (ADR-003: one retrieval engine, three front-ends)
+- Document loaders: `TextFileLoader`, `MarkdownLoader`, `PDFTextLoader` with `DocumentLoaderFactory`
+- Text chunking strategies: `FixedSizeChunker`, `SentenceChunker`, `RecursiveChunker` with `ChunkerFactory`
+- Embedding generation: `TfidfEmbedder` (scikit-learn TF-IDF) and `DenseEmbedder` (deterministic hash-based) with `EmbedderFactory`
+- FAISS-based `FAISSVectorStore` with metadata filtering, batch operations, and persistence (save/load)
+- `RetrievalEngine` with citation-traced retrieval pipeline: ingest → chunk → embed → store → query → defend → retrieve → cite
+- `PromptInjectionDefender` with 10 regex-based injection pattern detectors (scan, defend, sanitize)
+- **Mandatory citation support** for grounding per Universal Module Contract — every retrieved claim traces to a specific source chunk
+- Three use-case frontends sharing one retrieval engine:
+  - `KnowledgeAssistant` — conversational Q&A with inline citation references
+  - `DocumentSearcher` — ranked passage search with relevance scoring
+  - `MultiDocQA` — cross-document answer synthesis with source attribution
+- `RAGEvaluationHarness` with 5 built-in evaluation cases (factual retrieval, multi-source synthesis, keyword search, grounding test, negative test)
+- `RAGModule` integration with `EIKAPModule` interface (Standard maturity)
+- Pydantic v2 schemas: `RAGInput`, `RAGOutput`, `RAGCitation`
+- Unit & compliance test suite for RAG module (231 total platform tests passing)
+
+
 
 ### Added
 - Recommendation Engine module with `CollaborativeRecommender` (TruncatedSVD matrix factorization, User-based/Item-based CF)
