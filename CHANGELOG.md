@@ -7,7 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.11.0] - 2026-08-10
+## [0.12.0] - 2026-08-10
+
+### Added
+- Modular FastAPI API Platform serving all registered EIKAP business use case modules (`apps/api/main.py`)
+- Authentication router (`/api/v1/auth/login`, `/api/v1/auth/me`) with JWT Bearer token generation & validation
+- System health and readiness probes (`/health`, `/ready`)
+- Module registry & compliance management endpoints (`/api/v1/modules/`, `/{module_name}`, `/{module_name}/compliance`, `/category/{category}`)
+- Unified prediction and batch prediction APIs (`/api/v1/predict/{module_name}`, `/predict/batch/{module_name}`, `/explain`, `/evaluate`)
+- Server-Sent Events (SSE) token streaming endpoint (`/api/v1/rag/stream` POST/GET) for RAG chat interfaces with citation delivery and prompt injection defense
+- Dedicated restricted module router (`/api/v1/restricted/{module_name}`) with structural human-review framing validation and audit logging
+- Custom `EIKAPMiddleware` surfacing process time (`X-Process-Time`) and maturity label (`X-EIKAP-Maturity`) response headers
+- Global FastAPI exception handlers mapping `EIKAPBaseError`, `PromptInjectionError`, `GroundingViolationError`, `RateLimitError` to clean JSON errors
+- Unit & integration test suite for API platform (283 total platform tests passing)
+
+
 
 ### Added
 - Fairness audit package (`fairness/metrics.py`, `fairness/bias_detector.py`, `fairness/audit_harness.py`) supporting Disparate Impact ratio (80% rule), Demographic Parity Difference, Equalized Odds, and Average Odds metrics
