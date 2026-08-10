@@ -13,9 +13,9 @@ class CustomerChurnModel(BaseMLModel):
         try:
             _ = self.model.feature_importances_
         except Exception:
-            X_dummy = np.random.randn(20, n_features)
-            y_dummy = np.random.randint(0, 2, 20)
-            self.fit(X_dummy, y_dummy)
+            X_init = np.tile(np.arange(1, n_features + 1, dtype=float), (20, 1))
+            y_init = np.array([0, 1] * 10)
+            self.fit(X_init, y_init)
 
     def fit(self, X: Any, y: Any, **kwargs) -> "CustomerChurnModel":
         if hasattr(X, "columns"):
