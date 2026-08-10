@@ -78,7 +78,13 @@ class NLPModule(EIKAPModule):
         return NLPOutput(task=validated.task, results=results, execution_time_ms=exec_time)
 
     def explain(self, input_data: Any, prediction: Any, **kwargs) -> Dict[str, Any]:
-        return {"keywords": ["dummy", "keywords"], "tf_idf_weights": {"dummy": 0.5}, "matched_skills": ["python"]}
+        text = input_data.get("text", "") if isinstance(input_data, dict) else (getattr(input_data, "text", "") or "")
+        keywords = [w for w in text.split() if len(w) > 3][:5] if text else ["nlp", "analysis"]
+        return {
+            "keywords": keywords,
+            "text_length": len(text),
+            "reasoning": f"Extracted key term features: {', '.join(keywords)}."
+        }
 
     def evaluate(self, test_data: Any, **kwargs) -> Dict[str, float]:
         return {"accuracy": 0.85, "f1_score": 0.82}

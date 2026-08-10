@@ -53,31 +53,51 @@ class StatisticalAnalysisModule(EIKAPModule):
         start = time.time()
         validated: StatisticalInput = self.validate_input(input_data)
         
+        raw_data = data
+        if raw_data is None:
+            if isinstance(input_data, dict) and "data" in input_data:
+                d = input_data["data"]
+                if isinstance(d, list):
+                    raw_data = pd.DataFrame({"value": d})
+                elif isinstance(d, dict):
+                    raw_data = pd.DataFrame(d)
+            elif hasattr(input_data, "data") and getattr(input_data, "data") is not None:
+                d = getattr(input_data, "data")
+                if isinstance(d, list):
+                    raw_data = pd.DataFrame({"value": d})
+                elif isinstance(d, dict):
+                    raw_data = pd.DataFrame(d)
+
         normality_tester = NormalityTester(alpha=validated.alpha)
         correlation_analyzer = CorrelationAnalyzer()
         dist_fitter = DistributionFitter()
         feat_selector = StatisticalFeatureSelector()
+        hypothesis_tester = HypothesisTester(alpha=validated.alpha)
         reporter = StatisticalReportGenerator()
 
-        cols = validated.columns if validated.columns else (data.select_dtypes(include=['number']).columns.tolist() if data is not None else [])
+        cols = validated.columns if validated.columns else (raw_data.select_dtypes(include=['number']).columns.tolist() if raw_data is not None else [])
         
         normality_results = {}
         best_dists = {}
-        if data is not None:
+        if raw_data is not None:
             for c in cols:
-                if c in data.columns:
-                    normality_results[c] = normality_tester.auto_select_test(data[c]).model_dump()
-                    best_dists[c] = dist_fitter.find_best_distribution(data[c]).model_dump()
+                if c in raw_data.columns:
+                    normality_results[c] = normality_tester.auto_select_test(raw_data[c]).model_dump()
+                    best_dists[c] = dist_fitter.find_best_distribution(raw_data[c]).model_dump()
                     
         corr_matrix = {}
-        if data is not None and len(cols) >= 2:
-            corr_matrix = correlation_analyzer.pearson_correlation(data[cols[0]], data[cols[1]])
+        hypothesis_tests = {}
+        if raw_data is not None and len(cols) >= 2:
+            if cols[0] in raw_data.columns and cols[1] in raw_data.columns:
+                corr_matrix = correlation_analyzer.pearson_correlation(raw_data[cols[0]], raw_data[cols[1]])
+                ht_res = hypothesis_tester.two_sample_ttest(raw_data[cols[0]], raw_data[cols[1]])
+                hypothesis_tests = ht_res.model_dump() if hasattr(ht_res, "model_dump") else ht_res
             
-        vif_scores = feat_selector.calculate_vif(data[cols]) if data is not None else {}
+        vif_scores = feat_selector.calculate_vif(raw_data[cols]) if raw_data is not None and len(cols) >= 2 else {}
         
         results = {
             "normality_results": normality_results,
-            "hypothesis_tests": {}
+            "hypothesis_tests": hypothesis_tests
         }
         
         report = reporter.generate_statistical_report(results)
@@ -87,7 +107,7 @@ class StatisticalAnalysisModule(EIKAPModule):
         return StatisticalOutput(
             normality_results=normality_results,
             correlation_matrix=corr_matrix,
-            hypothesis_tests={},
+            hypothesis_tests=hypothesis_tests,
             best_distributions=best_dists,
             vif_scores=vif_scores,
             summary_report=report,
@@ -95,7 +115,24 @@ class StatisticalAnalysisModule(EIKAPModule):
         )
 
     def explain(self, input_data: Any, prediction: Any, **kwargs) -> Dict[str, Any]:
-        return {"explanation": "p-values, effect sizes, and recommendations"}
+        pred_dict = prediction.model_dump() if hasattr(prediction, "model_dump") else (prediction if isinstance(prediction, dict) else {})
+        norm = pred_dict.get("normality_results", {})
+        hyp = pred_dict.get("hypothesis_tests", {})
+        
+        reasons = []
+        if norm:
+            for col, res in norm.items():
+                is_norm = res.get("is_normal", True)
+                p_val = res.get("p_value", 1.0)
+                reasons.append(f"Column '{col}' is {'normal' if is_norm else 'non-normal'} (p={p_val:.4f}).")
+                
+        if hyp:
+            p_val = hyp.get("p_value", 1.0)
+            rej = hyp.get("reject_null", False)
+            reasons.append(f"Hypothesis test {'rejected' if rej else 'failed to reject'} null hypothesis (p={p_val:.4f}).")
+
+        explanation_str = " ".join(reasons) if reasons else "Executed statistical distribution and hypothesis tests."
+        return {"explanation": explanation_str, "alpha": kwargs.get("alpha", 0.05)}
 
     def evaluate(self, test_data: Any, **kwargs) -> Dict[str, float]:
         return {"power": 0.8}
