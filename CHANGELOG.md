@@ -7,7 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.12.0] - 2026-08-10
+## [0.13.0] - 2026-08-10
+
+### Added
+- Streamlit Admin & Operations Web Application (`apps/admin/main.py`) featuring 5 interactive operations tabs:
+  - Platform Health & Readiness Probe (CPU, Memory, Uptime, readiness status)
+  - Module Registry & Compliance Matrix Viewer (interactive Universal Module Contract checker)
+  - Model Deployment & Versioning Control (latency target gauges, model reloader)
+  - Rate Limiting & User Access Manager (JWT sessions, demo_mode toggle, IP rate limits)
+  - Restricted Module Audit Log Viewer (filterable audit log table, risk score distribution, human-review compliance stats)
+- Structured JSONL Audit Logger (`apps/admin/audit.py`) for tracking high-risk restricted module executions (`logs/restricted_audit.jsonl`)
+- Operations Manager (`apps/admin/operations.py`) integrating platform metrics, system checks, and registry reporting
+- CLI Admin Utilities (`apps/cli/admin_cli.py`, `apps/cli/main.py`) offering command-line subcommands (`eikap-admin health`, `modules`, `compliance`, `audit`, `user`)
+- Unit & compliance test suite for Admin & Operations platform (296 total platform tests passing)
+
+
 
 ### Added
 - Modular FastAPI API Platform serving all registered EIKAP business use case modules (`apps/api/main.py`)
