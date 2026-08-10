@@ -15,6 +15,11 @@ from analytics.dashboards import (
 from analytics.reports import ExecutiveReportGenerator
 from analytics.realtime import KPIStreamer, LiveKPIPublisher
 from analytics.module import BusinessAnalyticsModule
+from analytics.financial_analytics_module import (
+    FinancialAnalyticsModule,
+    FinancialAnalyticsInput,
+    FinancialAnalyticsOutput
+)
 
 __all__ = [
     "TrendChart",
@@ -29,4 +34,7 @@ __all__ = [
     "KPIStreamer",
     "LiveKPIPublisher",
     "BusinessAnalyticsModule",
+    "FinancialAnalyticsModule",
+    "FinancialAnalyticsInput",
+    "FinancialAnalyticsOutput",
 ]

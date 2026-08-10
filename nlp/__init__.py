@@ -5,6 +5,7 @@ from nlp.resume_screener import ResumeScreener
 from nlp.ticket_classifier import SupportTicketClassifier
 from nlp.topic_modeling import TopicModeler
 from nlp.module import NLPModule
+from nlp.resume_screening_module import ResumeScreeningModule, ResumeScreeningInput, ResumeScreeningOutput
 
 __all__ = [
     "TextPreprocessor",
@@ -14,4 +15,7 @@ __all__ = [
     "SupportTicketClassifier",
     "TopicModeler",
     "NLPModule",
+    "ResumeScreeningModule",
+    "ResumeScreeningInput",
+    "ResumeScreeningOutput",
 ]
