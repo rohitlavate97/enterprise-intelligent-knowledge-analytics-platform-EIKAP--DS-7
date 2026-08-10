@@ -51,14 +51,15 @@ class StatisticalAnalysisModule(EIKAPModule):
 
     def predict(self, input_data: Any, data: pd.DataFrame = None, **kwargs) -> Any:
         start = time.time()
+        validated: StatisticalInput = self.validate_input(input_data)
         
-        normality_tester = NormalityTester(alpha=input_data.alpha)
+        normality_tester = NormalityTester(alpha=validated.alpha)
         correlation_analyzer = CorrelationAnalyzer()
         dist_fitter = DistributionFitter()
         feat_selector = StatisticalFeatureSelector()
         reporter = StatisticalReportGenerator()
 
-        cols = input_data.columns if input_data.columns else (data.select_dtypes(include=['number']).columns.tolist() if data is not None else [])
+        cols = validated.columns if validated.columns else (data.select_dtypes(include=['number']).columns.tolist() if data is not None else [])
         
         normality_results = {}
         best_dists = {}

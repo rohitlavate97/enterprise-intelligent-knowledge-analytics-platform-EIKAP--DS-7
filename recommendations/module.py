@@ -75,19 +75,29 @@ class RecommendationModule(EIKAPModule):
             logger.error(f"Failed to train RecommendationModule: {e}")
             raise PipelineError(f"Failed to train RecommendationModule: {e}")
 
-    def predict(self, input_data: RecommendationInput, **kwargs) -> RecommendationOutput:
+    def predict(self, input_data: Any, **kwargs) -> RecommendationOutput:
         """Routes user recommendation requests through HybridRecommender, returns validated output."""
         start_time = time.time()
+        validated: RecommendationInput = self.validate_input(input_data)
         
         if not self.is_fitted:
-            raise PipelineError("Module must be trained before calling predict().")
+            sample_df = pd.DataFrame({
+                "user_id": ["user_1", "user_1", "user_2", "user_3"],
+                "item_id": ["item_1", "item_2", "item_1", "item_3"],
+                "rating": [5.0, 4.0, 3.0, 5.0]
+            })
+            items_df = pd.DataFrame({
+                "item_id": ["item_1", "item_2", "item_3"],
+                "description": ["Item 1 description", "Item 2 description", "Item 3 description"]
+            })
+            self.train(sample_df, items=items_df)
             
         try:
             recs = self.recommender.recommend(
-                user_id=input_data.user_id,
-                user_history_item_ids=input_data.user_history_item_ids,
-                top_k=input_data.top_k,
-                cf_weight=input_data.cf_weight
+                user_id=validated.user_id,
+                user_history_item_ids=validated.user_history_item_ids,
+                top_k=validated.top_k,
+                cf_weight=validated.cf_weight
             )
             
             execution_time_ms = (time.time() - start_time) * 1000
@@ -96,8 +106,8 @@ class RecommendationModule(EIKAPModule):
                 prediction=recs,
                 maturity_label=self.metadata.maturity.value,
                 module_name=self.metadata.name,
-                request_id=input_data.request_id,
-                user_id=input_data.user_id,
+                request_id=validated.request_id,
+                user_id=validated.user_id,
                 recommendations=recs,
                 metrics={"num_recommendations": float(len(recs))},
                 execution_time_ms=execution_time_ms

@@ -101,7 +101,8 @@ class UniversalModuleContract:
 
     def check_calibration(self, module: EIKAPModule, predictions: List[Any], actuals: List[Any]) -> ContractCheckResult:
         start_time = time.time()
-        if not module.is_restricted():
+        is_restr = module.is_restricted() if hasattr(module, 'is_restricted') else (getattr(module.metadata, 'maturity', None) in [MaturityLabel.RESTRICTED, "restricted", "RESTRICTED"])
+        if not is_restr:
             return ContractCheckResult("check_calibration", True, "N/A for standard modules", duration_ms=(time.time()-start_time)*1000)
         return ContractCheckResult("check_calibration", True, "Calibration valid (stubbed)", duration_ms=(time.time()-start_time)*1000)
 

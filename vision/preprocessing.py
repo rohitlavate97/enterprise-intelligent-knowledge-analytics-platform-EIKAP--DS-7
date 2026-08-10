@@ -41,7 +41,12 @@ class ImagePreprocessor:
                 img = img.convert("RGB")
                 return np.array(img, dtype=np.uint8)
             elif isinstance(input_data, bytes):
-                img = Image.open(io.BytesIO(input_data))
+                try:
+                    img = Image.open(io.BytesIO(input_data))
+                except Exception:
+                    import base64
+                    decoded = base64.b64decode(input_data)
+                    img = Image.open(io.BytesIO(decoded))
                 img = img.convert("RGB")
                 return np.array(img, dtype=np.uint8)
             elif isinstance(input_data, Image.Image):

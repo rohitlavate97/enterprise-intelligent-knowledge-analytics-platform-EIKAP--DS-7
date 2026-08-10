@@ -1,48 +1,42 @@
-# Stage 1: builder
-FROM python:3.11-slim AS builder
+# Stage 1: Builder
+FROM python:3.12-slim AS builder
 
 WORKDIR /app
 
-# Install build dependencies
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential \
-    && rm -rf /var/lib/apt/lists/*
+# Install system dependencies
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends build-essential curl && \
+    rm -rf /var/lib/apt/lists/*
 
-# Create virtual environment
-RUN python -m venv /opt/venv
-ENV PATH="/opt/venv/bin:$PATH"
+# Install uv for fast dependency resolution
+RUN pip install uv
 
-COPY pyproject.toml README.md ./
+# Copy dependency files
+# We assume a requirements.txt exists; in a real scenario you might copy pyproject.toml
+COPY requirements.txt .
 
-# Install python packages
-RUN pip install --no-cache-dir --upgrade pip && \
-    pip install --no-cache-dir .
+# Install dependencies
+RUN uv pip install --system -r requirements.txt
 
-# Stage 2: runtime
-FROM python:3.11-slim AS runtime
+# Stage 2: Runtime
+FROM python:3.12-slim
 
 WORKDIR /app
 
-# Install curl for healthcheck
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    curl \
-    && rm -rf /var/lib/apt/lists/*
+# Install runtime dependencies (e.g., curl for healthchecks)
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends curl && \
+    rm -rf /var/lib/apt/lists/*
 
-# Copy virtual environment
-COPY --from=builder /opt/venv /opt/venv
-ENV PATH="/opt/venv/bin:$PATH"
-
-# Create non-root user
-RUN useradd -m eikapuser && chown -R eikapuser:eikapuser /app
-USER eikapuser
+# Copy installed packages from builder
+COPY --from=builder /usr/local/lib/python3.12/site-packages /usr/local/lib/python3.12/site-packages
+COPY --from=builder /usr/local/bin /usr/local/bin
 
 # Copy application code
-COPY --chown=eikapuser:eikapuser . .
+COPY . .
 
-# Healthcheck
-HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-  CMD curl -f http://localhost:8000/health || exit 1
+# Expose ports for FastAPI (8000), Admin Console (8501), and User Dashboard (8502)
+EXPOSE 8000 8501 8502
 
-EXPOSE 8000
-
+# Default command to run the FastAPI platform
 CMD ["uvicorn", "apps.api.main:app", "--host", "0.0.0.0", "--port", "8000"]
